@@ -40,12 +40,27 @@ jobs:
     needs: build-spring-boot-hello-app
     steps:
       - name: Checkout code
-        run: echo Hello, second workflow!     
+        run: actions/checkout@v7   
+
       - name: set up JDK 17
-        run: echo Hello, second workflow!
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
       - name: build jar for docker
-        run: echo Hello, second workflow!
+        working-directory: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring
+        run: mvn -B clean verify
+
       - name: login to DockerHub
-        run: echo Hello, second workflow!
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+          
       - name: build and push docker image
-        run: echo Hello, second workflow!
+        uses: docker/build-push-action@v5
+        with:
+          context: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/hello-spring:latest
