@@ -19,7 +19,7 @@ jobs:
         
   
       - name: build and test with Maven
-        working-directory: ./spring-boot-hello
+        working-directory: ./docker/app1-hello/springboot/hello-spring
         run: mvn -B clean verify
         
       - name: Upload test results
