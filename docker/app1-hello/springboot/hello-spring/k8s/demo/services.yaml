@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Service
+metadata:
+  creationTimestamp: "2026-11-28T08:03:10Z"
+  labels:
+    app: web1
+  name: web1
+  namespace: default
+  resourceVersion: "9651"
+  uid: 9b037f67-dfdb-4984-9647-48b4153a8c19
+spec:
+  clusterIP: 10.96.220.197
+  clusterIPs:
+  - 10.96.220.197
+  externalTrafficPolicy: Cluster
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - nodePort: 31055
+    port: 80
+    protocol: TCP
+    targetPort: 80
+  selector:
+    app: web1
+  sessionAffinity: None
+  type: NodePort
+status:
+  loadBalancer: {}
