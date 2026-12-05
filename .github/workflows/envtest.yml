@@ -13,6 +13,6 @@ jobs:
       - name: env_var_test
         env: 
           APP_ENV: "production"
-          DB_PASSWORD: ${{secrets.DB_PWD}}
-        run: echo Environment is $APP_ENV running with password $DB_PASSWORD
+          DB_PWD: ${{secrets.DB_PWD}}
+        run: echo Environment is $APP_ENV running with password $DB_PWD
       
