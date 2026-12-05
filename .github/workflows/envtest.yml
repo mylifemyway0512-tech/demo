@@ -1,0 +1,17 @@
+name: second CI
+on:
+ # push:
+  workflow_dispatch:
+
+
+jobs:
+  build:    
+    runs-on: ubuntu-latest
+    
+    steps:
+           
+      - name: env_var_test
+        env: 
+          APP_ENV: "production"
+        run: echo Environment is $APP_ENV
+      
