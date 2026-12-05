@@ -10,12 +10,19 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7 
+
+      - name: Checkout Spring Boot project
+        uses: actions/checkout@v7
+        with:
+          repository: EmbarkXOfficial/Full-Stack-AI-DevOps-Masterclass
+          ref: main
+          path: Full-Stack-AI-DevOps-Masterclass
       
-      - name: set up JDK 17
+      - name: set up JDK 21
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '25'
+          java-version: '21'
         
   
       - name: build and test with Maven
@@ -26,7 +33,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: test-results
-          path: ./spring-boot-hello/target/surefire-reports/*.xml
+          path: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring/target/surefire-reports/*.xml
         
   deploy-docker-job:   
     runs-on: ubuntu-latest
