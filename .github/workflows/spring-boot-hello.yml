@@ -26,7 +26,7 @@ jobs:
         
   
       - name: build and test with Maven
-        working-directory: ./docker/app1-hello/springboot/hello-spring
+        working-directory: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring
         run: mvn -B clean verify
         
       - name: Upload test results
