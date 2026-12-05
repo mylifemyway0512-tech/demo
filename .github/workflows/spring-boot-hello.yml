@@ -23,7 +23,7 @@ jobs:
         run: mvn -B clean verify
         
       - name: Upload test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: test-results
           path: ./spring-boot-hello/target/surefire-reports/*.xml
