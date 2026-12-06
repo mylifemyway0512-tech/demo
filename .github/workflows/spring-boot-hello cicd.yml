@@ -1,0 +1,101 @@
+name: spring-boot-hello aws app
+on:
+  push:
+
+
+jobs:
+  build-spring-boot-hello-app:   
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7 
+
+      - name: Checkout Spring Boot project
+        uses: actions/checkout@v7
+        with:
+          repository: EmbarkXOfficial/Full-Stack-AI-DevOps-Masterclass
+          ref: main
+          path: Full-Stack-AI-DevOps-Masterclass
+      
+      - name: set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+        
+  
+      - name: build and test with Maven
+        working-directory: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring
+        run: mvn -B clean verify
+        
+      - name: Upload test results
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring/target/surefire-reports/*.xml
+        
+  deploy-docker-job:   
+    runs-on: ubuntu-latest
+    needs: build-spring-boot-hello-app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7   
+
+      - name: set up JDK 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: build jar for docker
+        working-directory: ./docker/app1-hello/springboot/hello-spring
+        run: mvn -B clean verify
+
+      - name: login to DockerHub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+          
+      - name: build and push docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./docker/app1-hello/springboot/hello-spring
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/hello-spring:latest
+
+
+  deploy-to-aws-job:   
+    runs-on: ubuntu-latest
+    needs: deploy-docker-job
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7   
+
+      - name: Configure aws credentials
+        uses: aws-actions/configure-aws-credentials@v3
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ap-south-1
+      
+      - name: setup kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'latest'
+      
+      - name: update kubeconfig
+        run: aws eksctl create cluster --name hello-eks-cluster --region ap-southeast-2
+
+      - name: update kubeconfig
+        run: aws eks update-kubeconfig --name hello-eks-cluster --region ap-southeast-2
+
+      - name: verify connectivity to EKS cluster
+        run: kubectl get nodes
+
+      - name: deploy to EKS cluster
+        run: |
+          kubectl apply -f ./docker/app1-hello/springboot/hello-spring/k8s/app.yaml
+          kubectl apply -f ./docker/app1-hello/springboot/hello-spring/k8s/service.yaml
