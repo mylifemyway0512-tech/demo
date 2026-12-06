@@ -49,7 +49,7 @@ jobs:
           java-version: '25'
 
       - name: build jar for docker
-        working-directory: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring
+        working-directory: ./docker/app1-hello/springboot/hello-spring
         run: mvn -B clean verify
 
       - name: login to DockerHub
@@ -61,6 +61,6 @@ jobs:
       - name: build and push docker image
         uses: docker/build-push-action@v5
         with:
-          context: ./Full-Stack-AI-DevOps-Masterclass/docker/app1-hello/springboot/hello-spring
+          context: ./docker/app1-hello/springboot/hello-spring
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/hello-spring:latest
